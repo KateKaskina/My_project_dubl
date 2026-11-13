@@ -1,21 +1,9 @@
 #include <gtest/gtest.h>
 #include "main.h" 
 
-//Задача на сортировку на 2-х стеках(на вершине стека наименьшее значение, а на дне-наибольшее)
-template <typename T>
-void SortStack(Stack<T>& input) {
-    Stack<T> tmpStack; // вспомогательный стек, который автоматич. удалится при выходе
-    while (!input.IsEmpty()) {
-        T current = input.Pop();
-        while (!tmpStack.IsEmpty() && tmpStack[tmpStack.size() - 1] > current) {
-            T trappedElement = tmpStack.Pop();
-            input.Push(trappedElement);
-        }
-        tmpStack.Push(current);
-    }
-    while (!tmpStack.IsEmpty())
-        input.Push(tmpStack.Pop());
-
+int main(int argc, char** argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }
 
 // ТЕСТЫ ДЛЯ СОРТИРОВКИ НА ДВУХ СТЕКАХ
@@ -100,6 +88,60 @@ TEST(StackTest, AutoResize) {
     EXPECT_EQ(st.Pop(), 3);
 }
 
+TEST(StackTest, CheckCopyConstructor) {
+    Stack<int> original; 
+    original.Push(10);
+    original.Push(20); // здесь должен вызываться resize()
+    original.Push(30);
+
+    Stack<int> copy(original);
+
+    ASSERT_EQ(copy.size(), 3);
+    EXPECT_EQ(copy.Pop(), 30);
+    EXPECT_EQ(copy.Pop(), 20);
+    EXPECT_EQ(copy.Pop(), 10);
+    EXPECT_TRUE(copy.IsEmpty());
+
+    EXPECT_EQ(original.size(), 3);
+    EXPECT_EQ(original.Pop(), 30);
+}
+
+TEST(StackTest, CopyConstructorEmptyStack) {
+    Stack<int> emptyStack;
+    Stack<int> copy(emptyStack);
+
+    EXPECT_TRUE(copy.IsEmpty());
+    EXPECT_EQ(copy.size(), 0);
+}
+
+TEST(StackTest, AssignmentOperatorStack) {
+    Stack<int> source1;
+    source1.Push(1);
+    source1.Push(2);
+
+    Stack<int> source2;
+    source2.Push(45);
+
+    source2 = source1;
+    source1.Pop();
+
+
+    ASSERT_EQ(source2.size(), 2);
+    EXPECT_EQ(source2.Pop(), 2);
+    EXPECT_EQ(source2.Pop(), 1);
+}
+
+TEST(StackTest, SelfAssignment) {
+    Stack<int> stack;
+    stack.Push(42);
+
+    Stack<int>& ref = stack;
+    stack = ref;
+
+    ASSERT_EQ(stack.size(), 1);
+    EXPECT_EQ(stack.Pop(), 42);
+}
+
 TEST(StackTest, OperatorIndex) {
     Stack<int> st;  
     st.Push(100);
@@ -139,6 +181,63 @@ TEST(QueueTest, PopPushOperations) {
     EXPECT_EQ(q.Pop(), 10);
     EXPECT_EQ(q.Pop(), 20);
     EXPECT_TRUE(q.IsEmpty());
+}
+
+TEST(QueueTest, CheckCopyConstructor) {
+    Queue<int> original;
+    original.Push(10);
+    original.Push(20);
+    original.Push(30);
+
+    Queue<int> copy(original);
+
+    ASSERT_EQ(copy.size(), 3);
+    EXPECT_EQ(copy.Pop(), 10);
+    EXPECT_EQ(copy.Pop(), 20);
+    EXPECT_EQ(copy.Pop(), 30);
+    EXPECT_TRUE(copy.IsEmpty());
+
+    ASSERT_EQ(original.size(), 3);
+    EXPECT_EQ(original.Pop(), 10);
+    EXPECT_EQ(original.Pop(), 20);
+    EXPECT_EQ(original.Pop(), 30);
+    EXPECT_TRUE(original.IsEmpty());
+}
+
+TEST(QueueTest, CheckCopyConstructorWithWrappedBuffer) {
+    Queue<int> original;
+    original.Push(1);
+    original.Push(2);
+    original.Pop(); // Сдвигаем указатель начала (front/head)
+    original.Push(3);
+    original.Push(4);
+
+    Queue<int> copy(original);
+
+    ASSERT_EQ(copy.size(), 3);
+    EXPECT_EQ(copy.Pop(), 2);
+    EXPECT_EQ(copy.Pop(), 3);
+    EXPECT_EQ(copy.Pop(), 4);
+    EXPECT_TRUE(copy.IsEmpty());
+}
+
+TEST(QueueTest, CheckCopyAssignment) {
+    Queue<int> source1;
+    source1.Push(100);
+    source1.Push(200);
+
+    Queue<int> source2;
+    source2.Push(999); 
+
+    source2 = source1;
+
+    source1.Pop();
+    source1.Push(300);
+
+    ASSERT_EQ(source2.size(), 2);
+    EXPECT_EQ(source2.Pop(), 100);
+    EXPECT_EQ(source2.Pop(), 200);
+    EXPECT_TRUE(source2.IsEmpty());
 }
 
 // Тест логики кольцевого буфера (Wrap Around)
